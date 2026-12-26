@@ -46,12 +46,17 @@ devtools::install_github("szymanskir/featureflag")
 
 ## Examples
 
-### Simple example
-The `featureflag` package currently supports the following types of feature flags: 
+The `featureflag` package currently supports the following types of feature flags:
 
-* bool feature flags - simple on and off flags
-* percentage feature flags - flags that are randomly enabled/disabled based on the configured percentage
-* time period feature flags - flags that are enabled during a specified time period e.g. from 2020-01-01 10:00:00 until 2020-02-01 10:00:00
+| Type | Description | Constructor |
+| --- | --- | --- |
+| Bool | Simple on and off flags | `create_bool_feature_flag()` |
+| Percentage | Flags randomly enabled or disabled based on a configured percentage | `create_percentage_feature_flag()` |
+| Time period | Flags enabled during a specified time period | `create_time_period_feature_flag()` |
+
+### Bool feature flags
+
+Bool feature flags are simple on and off flags:
 
 ```r
 library(featureflag)
@@ -63,6 +68,49 @@ if (is_enabled(my_feature_flag)) {
 } else {
   print("My feature is not enabled!")
 }
+```
+
+### Percentage feature flags
+
+Percentage feature flags are randomly enabled or disabled based on the configured percentage (a numeric value between `0` and `1`):
+
+```r
+library(featureflag)
+
+percentage_flag <- create_percentage_feature_flag(percentage = 0.5)
+
+if (is_enabled(percentage_flag)) {
+  print("My feature is enabled!")
+} else {
+  print("My feature is not enabled!")
+}
+```
+
+### Time period feature flags
+
+Time period feature flags are enabled during a specified `POSIXct` time period (inclusive). Both `from` and `to` boundaries can be set, or either boundary can be set on its own:
+
+```r
+library(featureflag)
+
+time_period_flag <- create_time_period_feature_flag(
+  from = ISOdatetime(2020, 1, 1, 10, 0, 0, tz = "UTC"),
+  to = ISOdatetime(2020, 2, 1, 10, 0, 0, tz = "UTC")
+)
+
+if (is_enabled(time_period_flag)) {
+  print("My feature is enabled!")
+} else {
+  print("My feature is not enabled!")
+}
+
+from_flag <- create_time_period_feature_flag(
+  from = ISOdatetime(2020, 1, 1, 10, 0, 0, tz = "UTC")
+)
+
+to_flag <- create_time_period_feature_flag(
+  to = ISOdatetime(2020, 2, 1, 10, 0, 0, tz = "UTC")
+)
 ```
 
 ### if and if/else helpers
